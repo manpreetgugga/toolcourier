@@ -34,7 +34,7 @@ Leave everything else unticked: no personal info, financial info, health,
 messages, photos, audio, files, calendar, contacts, web browsing or
 precise location.
 
-## 1.3.0: Google Play Games (draft, check before saving)
+## 1.3.0: Google Play Games (saved in Play Console 2026-12-02)
 
 From 1.3.0 a player can sign in to Google Play Games (sign-in,
 achievements, a saved game with each level's stars and best moves). Google
@@ -48,15 +48,25 @@ controller-controller data protection terms, so Google is not a service
 provider here. "Not shared" rests instead on the article's exception for
 data sent to a third party at the user's own request, where they expect it
 (signing in to Play Games). This is a judgment, not Google guidance.
-Proposed additions, all **optional**, nothing shared:
+Additions, both **optional**, not shared, not processed ephemerally:
 
 | Data type | Collected by | Purposes |
 | --- | --- | --- |
-| Personal info → User IDs | Play Games (the player's Play Games ID) | App functionality, Account management |
+| Personal info → User IDs | Play Games (the player's Play Games ID) | App functionality |
 | App activity → Other actions | Play Games (achievements unlocked; the saved game's stars and best moves per level) | App functionality |
 
+Not **Account management**: Play Console defines it as setting up or
+managing "accounts you provide", and the game provides none. App
+functionality covers "authenticate users". Other actions is Play Console's
+type for "gameplay information".
+
 The answers above stay: **encrypted in transit** Yes. **Account creation**
-None: Play Games is Google's account, not the game's. **Deletion** still
+None: Play Games is Google's account, not the game's. Google's account
+deletion help defines an app account as an identity the developer
+provides, so **"Can users login to your app with accounts created outside
+of the app?"** is also No (Yes asks how those accounts are made: SIM
+binding or a service subscription, employment or enterprise, or Other).
+**Deletion** still
 No: the developer holds nothing to delete, and the player deletes their
 Play Games data in the Play Games app or their Google account (PRIVACY.md
 says so). The privacy policy's Google Play Games
