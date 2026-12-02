@@ -3,6 +3,22 @@
 Play Console takes up to 500 characters per language, between the
 language's tags; paste each block as it is.
 
+## 1.3.0 (version code 10): Google Play Games (draft)
+
+Sign-in, 23 achievements and a cloud copy of each level's stars and best
+moves, merged level by level with the phone's (see PRIVACY.md and
+docs/store/data_safety.md). Exported like 1.2.3, with
+`TINY_COURIER_LIVE_ADS=1`. The Play Games project and its achievements
+must be published before players outside its testers can sign in.
+
+```
+<en-US>
+• Google Play Games: sign in to unlock 23 achievements
+• Your stars are saved to your Google account, so they come back after a reinstall or on a new phone
+• Sign in under Settings, or tap the trophy on the Worlds screen
+</en-US>
+```
+
 ## 1.2.3 (version code 8): production, the game's own ads
 
 The same game as 1.2.2 (code 7), exported with `TINY_COURIER_LIVE_ADS=1`,

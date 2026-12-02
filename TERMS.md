@@ -1,6 +1,6 @@
 # Terms of service
 
-_Tiny Courier (Android app `com.manpreetgugga.tinycourier`). Last updated 11 November 2026._
+_Tiny Courier (Android app `com.manpreetgugga.tinycourier`). Last updated 2 December 2026._
 
 These terms are an agreement between you and Gugga Manpreet Singh Karamveer, an individual trading as **Kpstn Studios**, Pune, India ("we", "us"), for the Tiny Courier game for Android ("the Game"). By installing or playing the Game you accept these terms. If you don't accept them, don't use the Game.
 
@@ -18,7 +18,7 @@ You must be at least 13 years old, or play with the permission of a parent or gu
 
 ## 3. Your progress
 
-Your progress is kept on your phone only. Uninstalling the Game or clearing its data deletes it, and we can't restore it.
+Your progress is kept on your phone, and in Google Play Games if you sign in to it. Uninstalling the Game or clearing its data deletes the copy on your phone; the copy in Google Play Games comes back when you sign in again. We can't restore progress that was never saved there.
 
 ## 4. Our rights and your licence
 
@@ -30,13 +30,13 @@ You agree not to:
 
 - copy, sell, rent, sublicense or redistribute the Game, or pass off copies of it as your own;
 - decompile, reverse engineer or modify the Game, except where the law allows this despite this term;
-- cheat in a way that affects other players, such as faking scores or leaderboard entries;
+- cheat in a way that affects other players, such as faking scores, achievements or leaderboard entries;
 - tap ads falsely, or otherwise interfere with the ads or the services the Game uses;
 - use the Game for anything unlawful, or to infringe anyone else's rights.
 
 ## 6. Third-party services
 
-Ads (Google AdMob) and statistics and crash reports (Google Firebase) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
+Ads (Google AdMob), statistics and crash reports (Google Firebase) and the optional sign-in, achievements and saved games (Google Play Games) are run by Google under Google's own terms. We are not responsible for those services, but we choose them carefully.
 
 ## 7. Ending these terms
 

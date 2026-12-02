@@ -34,6 +34,34 @@ Leave everything else unticked: no personal info, financial info, health,
 messages, photos, audio, files, calendar, contacts, web browsing or
 precise location.
 
+## 1.3.0: Google Play Games (draft, check before saving)
+
+From 1.3.0 a player can sign in to Google Play Games (sign-in,
+achievements, a saved game with each level's stars and best moves). Google
+publishes no Data safety notes for Play Games Services (checked
+2026-12-02: no Play Games page, and the general Data safety article
+doesn't mention it). That article says data collected only when a player
+signs in can be **optional**, if the game can be played without it. On
+**sharing**: the Play Games Services terms
+(<https://developer.android.com/games/pgs/terms>) put Google under its
+controller-controller data protection terms, so Google is not a service
+provider here. "Not shared" rests instead on the article's exception for
+data sent to a third party at the user's own request, where they expect it
+(signing in to Play Games). This is a judgment, not Google guidance.
+Proposed additions, all **optional**, nothing shared:
+
+| Data type | Collected by | Purposes |
+| --- | --- | --- |
+| Personal info → User IDs | Play Games (the player's Play Games ID) | App functionality, Account management |
+| App activity → Other actions | Play Games (achievements unlocked; the saved game's stars and best moves per level) | App functionality |
+
+The answers above stay: **encrypted in transit** Yes. **Account creation**
+None: Play Games is Google's account, not the game's. **Deletion** still
+No: the developer holds nothing to delete, and the player deletes their
+Play Games data in the Play Games app or their Google account (PRIVACY.md
+says so). The privacy policy's Google Play Games
+section must be on `main` before 1.3.0 goes out.
+
 ## Also in Play Console
 
 - **App content → Ads**: still "Yes, my app contains ads".

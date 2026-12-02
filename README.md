@@ -457,6 +457,24 @@ screenshots:
 godot --audio-driver Dummy --path . --resolution 405x720 -s res://tools/test_reminders.gd -- --out=docs/screenshots
 ```
 
+`tools/test_games.gd` checks Google Play Games with a stand-in for the
+Android plugin: the achievement ids against
+`docs/play-games/achievement-ids.csv`, each milestone one short of and at
+its amount, the hidden worlds revealed as they open, the cloud copy's
+format (round trip, none, newer, damaged, older ones moved to today's
+levels), the level-by-level merge (never lowers, the same either way
+round), and whole sessions: a phone with progress meeting an empty cloud,
+a cloud ahead of the phone, another phone writing in between, a newer or
+damaged copy, a failed read, no answer at all, the explore switch, and the
+trophy signing in first. Then, through the touch path, the Settings row
+signed out, signed in and paused, the trophy, the menu catching up when
+progress comes back, and no row or trophy without the plugin. It needs a
+renderer and saves `games_*.png` screenshots:
+
+```bash
+godot --path . --resolution 405x720 -s res://tools/test_games.gd -- --out=<folder>
+```
+
 `tools/benchmark.gd` measures the quality presets; see
 [Performance and quality](#performance-and-quality).
 
@@ -711,7 +729,10 @@ corners) by `Ui.fit_to_safe_area`:
 - **World select**: a scrolling grid, two worlds to a row, each tile a big
   turning diorama of the world with its stars and how many of its levels are
   delivered (the last world, Frost Peaks, spans the whole row); a world
-  opens with its first level, once it has its stars (see above);
+  opens with its first level, once it has its stars (see above). In builds
+  with Google Play Games a trophy at the top right opens Google's
+  achievements screen, signing in first (see
+  [Google Play Games](#google-play-games));
 - **Level map** (`ui/LevelMap.gd`): the world's levels as round badges on
   a trail winding up through floating islands joined by rope bridges, five
   levels to an island, to a flag at the top, with the stars earned under
@@ -747,7 +768,11 @@ switch turns the daily reminders off and on (see
 [Reminders](#reminders)); it shows whether they will come, so it reads off
 while Android doesn't allow the game's notifications. A **Statistics**
 switch turns the statistics and crash reports off and on (see
-[Statistics](#statistics)). Where the law gives the
+[Statistics](#statistics)). In builds with Google Play Games a **Play
+Games** row shows **Sign in**, or **Achievements** once signed in, with
+"Achievements and cloud save", "Signed in · progress saved" or, while the
+explore switch below has every level open, "Paused while all levels are
+open" under its name (see [Google Play Games](#google-play-games)). Where the law gives the
 player a say over ads (the EEA, the UK and Switzerland, for instance), an
 **Ad privacy** row opens Google's privacy options; elsewhere it isn't there.
 
@@ -985,6 +1010,97 @@ Analytics' reports, register them in the Firebase console as custom
 dimensions (`level_name`, `result`) and metrics (`moves`, `stars`,
 `seconds`, `hints`, `undos`, `restarts`).
 
+## Google Play Games
+
+On Android the game uses Google Play Games Services v2 (`core/PlayGames.gd`,
+`core/Achievements.gd`): sign-in, 23 achievements and a cloud copy of the
+progress, so it comes back after a reinstall or on another phone. It sends
+no statistics of its own, and the app asks for no extra permissions.
+
+- **Sign-in.** Play Games signs the player in by itself at launch when it
+  can. Otherwise **Sign in** in Settings, or the trophy on the world
+  select, opens Google's sign-in.
+- **Achievements.** Each one is worked out from the saved progress alone
+  (levels finished, three-star levels, stars, every level of a world
+  finished, three stars on every level of a world), so a player with
+  progress from before Play Games gets the credit at the first sign-in.
+  Everything earned is sent again at each sign-in (Play Games ignores
+  repeats), and what a finish earns right after it. The two achievements of worlds 5, 6 and 7
+  stay hidden until the world opens, and are revealed then. The ids are
+  Play Console's, in `core/Achievements.gd` and
+  `docs/play-games/achievement-ids.csv` (name, id, points); 765 points in
+  all.
+- **Cloud copy.** One saved game holding each level's best (stars and
+  moves, `Progress.all_bests()`) with the save format's version and a
+  check, and nothing else (Google's list of saved games shows it as "N
+  stars, N levels finished"): settings, the statistics answer, the reminders, the ads'
+  counters and the level in progress stay on the phone. It is read at
+  sign-in and merged level by level with the phone's progress (more stars
+  win, then fewer moves), so neither side loses a level and the player is
+  never asked. After that it is written when the merged progress differs
+  from it, after a finish (at most every three minutes) and when the app
+  goes to the background. A write that finds the copy changed since the
+  read (another phone) is held back, and that copy is merged and written
+  again (at most three tries in a row). A copy from a newer version of the
+  game is left alone for the rest of the session; a damaged one is
+  replaced. When the copy brings stars the phone didn't have, the menu
+  says "Progress restored from Play Games". A failed read or write is
+  tried again after the next finish or at the next launch.
+- **The explore switch** (every level open, see [Settings](#settings))
+  pauses it: nothing is unlocked, revealed, read or written while it is
+  on. Signing in and the achievements screen still work.
+
+The `TinyCourierGames` singleton (`android-games/`, Kotlin) talks to Play
+Games, and `addons/tiny_courier_games/` adds its `.aar` and the Play Games
+library (`play-services-games-v2` 22.1.0; keep `plugin.gd` and
+`build.gradle` in step) to Android exports. The `.aar` is checked in. It
+carries the Play Games project id, `playGamesAppId` in
+`android-games/gradle.properties` (915413616949, the Google Cloud project
+number; not a secret), and the build stops with a message if the id isn't
+digits. After changing the plugin, rebuild it (a JDK 17 to 23 and the
+Android SDK, as for the reminders):
+
+```bash
+cd android-games && ./gradlew copyToAddon
+```
+
+Without the `.aar` an export goes ahead with a warning and the game has no
+Play Games: no Settings row, no trophy, and the save stays on the phone as
+before. Away from Android there is no Play Games.
+
+### Setting it up in Play Console
+
+1. **Project.** Play Console → Tiny Courier → **Grow users → Play Games
+   Services → Setup and management → Configuration**: a new project linked
+   to the Google Cloud project `tiny-courier` (915413616949). A Cloud
+   project can hold one Play Games project, so No Paddle's can't be shared.
+2. **Properties.** Display name, category Puzzle, **Saved games** on, the
+   512×512 icon and the 1024×500 feature graphic.
+3. **Consent screen.** In Google Cloud: External, in production, with the
+   scopes `games`, `games_lite` and `drive.appdata` (none needs
+   verification), the studio page as home page and `PRIVACY.md` and
+   `TERMS.md` as privacy policy and terms.
+4. **Credentials.** One Android credential, each with its own OAuth client,
+   for every key that signs a build players or testers run: the Godot
+   debug keystore, the upload key, and the app signing keys on **Test and
+   release → App integrity → App signing** (current, post-quantum and
+   previous; copy each SHA-1 with its button, it isn't in the page text).
+   A build signed with a key that has no credential can't sign in.
+5. **Achievements.** **Achievements → Import achievements** takes one zip of
+   everything in `docs/play-games/achievements/` except `preview.png`, with
+   no folder inside: the three CSVs (no header row, no commas in a field)
+   and the 512×512 icons, rendered from the game's dioramas by
+   `tools/make_achievement_icons.gd`. After an import, copy the ids Play
+   Console gives into `core/Achievements.gd` and `achievement-ids.csv`
+   (`tools/test_games.gd` checks they agree). Achievements can be deleted
+   only while they are drafts.
+6. **Testers, then publish.** Until the project is published only its
+   **Testers** can sign in. Published achievements can't be deleted.
+
+To test on an emulator, sign it in to a tester account and read the log:
+`adb logcat -s TinyCourierGames:I` prints each sign-in, unlock, reveal,
+load and save.
+
 ## Performance and quality
 
 The game is drawn with Godot's Mobile renderer and costs little to draw: a
@@ -1095,8 +1211,8 @@ dust motes drifting in the light (`render/Weather.gd`).
 ```
 core/       grid, pathfinding, level loading and rules, solver, saved progress,
             the level catalogue, settings, haptics, the ads' rules, the
-            reminders with their 200 messages, the statistics, and the
-            asking for a rating
+            reminders with their 200 messages, the statistics, the asking
+            for a rating, and Play Games' achievements and cloud copy
 game/       the level scene that plays a level
 render/     palette, stage lighting, weather, effects, the build-up,
             procedural meshes and props, the parcels' symbols
@@ -1116,7 +1232,8 @@ dev/        sandbox level, one test level per mechanism, ice, boards and springs
 addons/     tiny_courier_ads: adds the ads plugin, its libraries and the ad
             ids to Android exports; tiny_courier_reminders: adds the
             reminders plugin; tiny_courier_firebase: adds the statistics
-            plugin and the Firebase libraries
+            plugin and the Firebase libraries; tiny_courier_games: adds
+            the Play Games plugin and library
 android-plugin/
             the ads plugin's Android source (Kotlin, built with Gradle)
 android-reminders/
@@ -1124,10 +1241,16 @@ android-reminders/
 android-firebase/
             the statistics plugin's Android source (Kotlin, built with
             Gradle, with google-services.json, which isn't checked in)
+android-games/
+            the Play Games plugin's Android source (Kotlin, built with
+            Gradle; the Play Games project id is in gradle.properties)
+docs/play-games/
+            the achievements as imported into Play Console (CSVs, icons
+            rendered by tools/make_achievement_icons.gd) and their ids
 ```
 
 All art is generated procedurally in code (the app icon is rendered from
 the game), and all sound by `tools/make_audio.gd`; there are no external
 model, texture or audio files.
 The one outside asset is the Nunito font, and the Android build adds
-Google's ads and Firebase libraries; see [CREDITS.md](CREDITS.md).
+Google's ads, Firebase and Play Games libraries; see [CREDITS.md](CREDITS.md).

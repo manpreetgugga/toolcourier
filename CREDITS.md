@@ -72,3 +72,14 @@ own dependencies. They are © Google LLC and used under the
 [Firebase terms](https://firebase.google.com/terms) and the
 [Google Analytics terms](https://marketingplatform.google.com/about/analytics/terms/us/).
 The plugin that drives them (`android-firebase/`) is part of this game.
+
+## Play Games library
+
+The Android build also adds Google's **Play Games Services v2** library
+(`play-services-games-v2` 22.1.0), downloaded the same way, with its own
+dependencies, for sign-in, achievements and the cloud copy of the
+progress. It is © Google LLC and used under the
+[Google Play Games Services terms](https://developer.android.com/games/pgs/terms).
+The plugin that drives it (`android-games/`) and the achievement icons
+(rendered from the game by `tools/make_achievement_icons.gd`) are part of
+this game.

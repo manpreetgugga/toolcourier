@@ -1,8 +1,8 @@
 # Privacy policy
 
-_Tiny Courier (Android app `com.manpreetgugga.tinycourier`). Last updated 11 November 2026._
+_Tiny Courier (Android app `com.manpreetgugga.tinycourier`). Last updated 2 December 2026._
 
-Tiny Courier has no accounts, and the developer never collects your name, email address, contacts or anything else that says who you are. The game is entirely inside the app and plays offline. It uses the internet for two things, both run by Google and described below: **ads** from Google AdMob, from the 21st level on, and **statistics and crash reports** through Google's Firebase, which you can turn off. The first 20 levels have no ads at all, and the ads aren't even started until you reach the 21st.
+Tiny Courier has no accounts of its own, and the developer never collects your name, email address, contacts or anything else that says who you are. The game is entirely inside the app and plays offline. It uses the internet for three things, all run by Google and described below: **ads** from Google AdMob, from the 21st level on; **statistics and crash reports** through Google's Firebase, which you can turn off; and, only if you sign in to it, **Google Play Games**, for achievements and a copy of your progress. The first 20 levels have no ads at all, and the ads aren't even started until you reach the 21st.
 
 ## Ads
 
@@ -41,22 +41,31 @@ The developer sees this only as reports and totals in Google's Firebase console.
 
 - **Your choice.** In the European Economic Area, the UK and Switzerland (as your phone's SIM, network, language or time zone suggests), the game asks once, on the main menu, and sends nothing unless you tap **Share**. Elsewhere statistics are on from the start. Wherever you are, you can turn them off at any time in the game's **Settings → Statistics**: nothing more is sent, and crash reports not yet sent are deleted.
 
+## Google Play Games (optional)
+
+The Google Play version of the game can use Google Play Games. Nothing is sent to it unless you sign in, with **Sign in** in the game's **Settings → Play Games**, with the trophy on the world screen, or through Google Play Games itself. If you have signed in to Google Play Games on your phone before, the game signs you in by itself when it starts. When you are signed in:
+
+- the **achievements** you earn (levels finished, stars won, and worlds finished or completed with three stars on every level) are unlocked in Google Play Games, where other players can see them as your Play Games profile settings allow. Achievements earned before you signed in are unlocked when you do;
+- a **copy of your progress** (the stars and best moves for each level, and nothing else) is kept as a saved game in your Google account, so it comes back after a reinstall or on another phone. The progress on your phone and the copy are combined level by level, keeping the better result for each, so neither loses a level. Only you and the game can read it.
+
+This is handled by Google under your Google account and Google's privacy policy: <https://policies.google.com/privacy>. The developer can't see your saved game. You can manage your Play Games profile, and delete your Play Games data, in the Google Play Games app or your Google account settings.
+
 ## Reminders
 
 On Android, the game can show a short reminder notification in the morning, the afternoon and the evening. The reminders are set up and shown on your device by the game itself and need no internet. They stay quiet while you play and for a while after, and stop if you haven't opened the game for a week. When statistics are on, the game counts how many reminders are shown and how many are tapped (see above); nothing else about them leaves your device. Turn them off at any time in the game's **Settings → Reminders**, or in Android's notification settings for the game.
 
 ## What the app keeps, and where
 
-- **Your progress and settings** (the stars and best moves for each level, a level you're part-way through, and your settings, with your answer about statistics), a count of the levels finished since the last full-screen ad with the time of the last ad (so the game can keep ads rare), and for the reminders the time you last had the game open and which messages have shown (so they stay quiet while you play and don't repeat), are saved on your device only. Apart from the statistics above, which you can turn off, nothing about your play is sent to the developer.
+- **Your progress and settings** (the stars and best moves for each level, a level you're part-way through, and your settings, with your answer about statistics), a count of the levels finished since the last full-screen ad with the time of the last ad (so the game can keep ads rare), and for the reminders the time you last had the game open and which messages have shown (so they stay quiet while you play and don't repeat), are saved on your device. If you sign in to Google Play Games, the stars and best moves for each level are also kept in your Google account (see [Google Play Games](#google-play-games-optional)). Apart from the statistics above, which you can turn off, nothing about your play is sent to the developer.
 - The game's save is left out of Android's device backups.
-- Uninstalling the app, or clearing its storage in Android's settings, deletes all of it.
+- Uninstalling the app, or clearing its storage in Android's settings, deletes all of it from your device. A copy kept in Google Play Games stays in your Google account until you delete it there.
 
 ## Permissions
 
 - **Vibration**, for short ticks when you tap, a mechanism clicks into place or you finish a level (you can turn it off in Settings).
 - **Notifications**, for the reminders. On Android 13 and up the game asks first, after you finish your first level; you can say no, and turn them off later in Settings.
 - **Run at startup**, so the reminders are set again after your phone restarts. The game doesn't start or run anything else then.
-- **Internet and network state**, for the ads and the statistics.
+- **Internet and network state**, for the ads, the statistics and Google Play Games.
 - **Advertising ID**, for the ads, and for the statistics outside the European Economic Area, the UK and Switzerland, as described above.
 - **Install referrer**, which Google Analytics uses to learn where the game was installed from (such as the Play Store).
 - Google's ads library also declares a few permissions of its own, which the game itself doesn't use: Android's ad services (the Privacy Sandbox's privacy-preserving ad features), local network access, and keeping a short background task running.
@@ -73,6 +82,7 @@ In the European Economic Area, the UK and Switzerland, the legal bases for using
 
 - **Ads**, and whether they are personalised: your consent, given on Google's consent form.
 - **Statistics and crash reports**: your consent. Nothing is sent unless you tap Share.
+- **Google Play Games**: providing what you asked for, when you choose to sign in.
 - **Reminders** are set up and shown on your phone; no personal information reaches us for them.
 
 Google may process this information on servers outside your country, including in the United States, using approved safeguards such as the European Commission's Standard Contractual Clauses.
