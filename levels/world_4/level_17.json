@@ -1,50 +1,61 @@
 {
-	"name": "Damson Dell",
+	"name": "Squash Rows",
 	"world": 4,
 	"palette": "orchard",
 	"blocks": [
-		[2, -3, 3, "dark_stone"],
+		[2, -3, 1, "dark_stone"],
 
-		[0, -2, 3, "dark_stone"], [1, -2, 3, "dark_stone"], [2, -2, 3, "dark_stone"],
-		[4, -2, 4, "dark_stone"], [5, -2, 4, "dark_stone"],
+		[1, -2, 0, "dark_stone"], [3, -2, 0, "dark_stone"],
+		[2, -2, 1, "dark_stone"],
+		[2, -2, 3, "dark_stone"],
+		[1, -2, 4, "dark_stone"],
 
-		[0, -1, 0, "dark_stone"], [1, -1, 0, "dark_stone"],
-		[0, -1, 1, "dark_stone"], [1, -1, 1, "dark_stone"],
-		[0, -1, 2, "dark_stone"], [1, -1, 2, "dark_stone"],
-		[0, -1, 3, "dark_stone"], [1, -1, 3, "dark_stone"], [2, -1, 3, "dark_stone"], [3, -1, 3, "dark_stone"], [4, -1, 3, "dark_stone"], [5, -1, 3, "dark_stone"], [6, -1, 3, "dark_stone"],
-		[0, -1, 4, "dark_stone"], [1, -1, 4, "dark_stone"], [2, -1, 4, "dark_stone"], [3, -1, 4, "dark_stone"], [4, -1, 4, "dark_stone"], [5, -1, 4, "dark_stone"], [6, -1, 4, "dark_stone"],
-		[0, -1, 6, "dark_stone"], [1, -1, 6, "dark_stone"], [2, -1, 6, "dark_stone"], [3, -1, 6, "dark_stone"], [4, -1, 6, "dark_stone"], [5, -1, 6, "dark_stone"], [6, -1, 6, "dark_stone"],
+		[1, -1, -1, "dark_stone"], [3, -1, -1, "dark_stone"], [4, -1, -1, "dark_stone"], [7, -1, -1, "dark_stone"], [8, -1, -1, "dark_stone"],
+		[0, -1, 0, "dark_stone"], [1, -1, 0, "dark_stone"], [2, -1, 0, "water"], [3, -1, 0, "dark_stone"], [4, -1, 0, "dark_stone"], [8, -1, 0, "dark_stone"],
+		[1, -1, 1, "dark_stone"], [2, -1, 1, "water"], [3, -1, 1, "dark_stone"], [4, -1, 1, "dark_stone"], [7, -1, 1, "dark_stone"], [8, -1, 1, "dark_stone"],
+		[2, -1, 2, "water"],
+		[1, -1, 3, "dark_stone"], [2, -1, 3, "water"], [3, -1, 3, "dark_stone"], [4, -1, 3, "dark_stone"], [7, -1, 3, "dark_stone"], [8, -1, 3, "dark_stone"],
+		[0, -1, 4, "dark_stone"], [1, -1, 4, "dark_stone"], [2, -1, 4, "water"], [4, -1, 4, "dark_stone"], [7, -1, 4, "dark_stone"], [8, -1, 4, "dark_stone"],
+		[0, -1, 5, "dark_stone"], [1, -1, 5, "dark_stone"], [2, -1, 5, "water"], [3, -1, 5, "dark_stone"], [4, -1, 5, "dark_stone"], [7, -1, 5, "dark_stone"], [8, -1, 5, "dark_stone"],
 
-		[0, 0, 0, "stone"], [1, 0, 0, "dirt"], [2, 0, 0, "stone"], [4, 0, 0, "stone"], [6, 0, 0, "stone"],
-		[0, 0, 1, "dirt"], [1, 0, 1, "autumn_grass"],
-		[0, 0, 2, "autumn_grass"], [1, 0, 2, "stone"], [2, 0, 2, "stone"], [4, 0, 2, "stone"], [6, 0, 2, "stone"],
-		[0, 0, 3, "autumn_grass"], [1, 0, 3, "dirt"], [2, 0, 3, "autumn_grass"], [3, 0, 3, "dirt"], [4, 0, 3, "dirt"], [5, 0, 3, "autumn_grass"], [6, 0, 3, "dirt"],
-		[0, 0, 4, "stone"], [1, 0, 4, "dirt"], [2, 0, 4, "autumn_grass"], [3, 0, 4, "autumn_grass"], [4, 0, 4, "autumn_grass"], [5, 0, 4, "autumn_grass"], [6, 0, 4, "dirt"],
-		[0, 0, 5, "boards"], [4, 0, 5, "boards"],
-		[0, 0, 6, "autumn_grass"], [1, 0, 6, "autumn_grass"], [2, 0, 6, "dirt"], [3, 0, 6, "autumn_grass"], [4, 0, 6, "dirt"], [5, 0, 6, "autumn_grass"], [6, 0, 6, "autumn_grass"],
+		[1, 0, -1, "dirt"], [3, 0, -1, "dirt"], [4, 0, -1, "dirt"], [7, 0, -1, "dirt"], [8, 0, -1, "dirt"],
+		[0, 0, 0, "autumn_grass"], [1, 0, 0, "autumn_grass"], [3, 0, 0, "dirt"], [4, 0, 0, "dirt"], [7, 0, 0, "boards"], [8, 0, 0, "autumn_grass"],
+		[0, 0, 1, "boards"], [1, 0, 1, "autumn_grass"], [3, 0, 1, "dirt"], [4, 0, 1, "dirt"], [7, 0, 1, "autumn_grass"], [8, 0, 1, "autumn_grass"],
+		[1, 0, 2, "boards"], [3, 0, 2, "dirt"], [7, 0, 2, "boards"],
+		[0, 0, 3, "boards"], [1, 0, 3, "dirt"], [3, 0, 3, "autumn_grass"], [4, 0, 3, "autumn_grass"], [7, 0, 3, "dirt"], [8, 0, 3, "dirt"],
+		[0, 0, 4, "dirt"], [1, 0, 4, "dirt"], [3, 0, 4, "boards"], [4, 0, 4, "autumn_grass"], [7, 0, 4, "dirt"], [8, 0, 4, "dirt"],
+		[0, 0, 5, "dirt"], [1, 0, 5, "dirt"], [2, 0, 5, "boards"], [3, 0, 5, "autumn_grass"], [4, 0, 5, "autumn_grass"], [5, 0, 5, "wood"], [6, 0, 5, "wood"], [7, 0, 5, "dirt"], [8, 0, 5, "dirt"],
 
-		[2, 1, 0, "wood"], [3, 1, 0, "boards"], [4, 1, 0, "wood"], [6, 1, 0, "wood"],
-		[2, 1, 1, "boards"], [4, 1, 1, "boards"], [6, 1, 1, "boards"],
-		[2, 1, 2, "wood"], [3, 1, 2, "boards"], [4, 1, 2, "wood"], [5, 1, 2, "boards"], [6, 1, 2, "wood"],
+		[1, 1, -1, "dirt"], [3, 1, -1, "dirt"], [4, 1, -1, "dirt"], [7, 1, -1, "dirt"], [8, 1, -1, "dirt"],
+		[3, 1, 0, "autumn_grass"], [4, 1, 0, "autumn_grass"],
+		[3, 1, 1, "autumn_grass"], [4, 1, 1, "autumn_grass"],
 
-		[1, 1, 2, "stairs_wood", "+x"], [2, 1, 3, "stairs_wood", "-z"]
+		[1, 2, -1, "autumn_grass"], [3, 2, -1, "dirt"], [4, 2, -1, "dirt"], [7, 2, -1, "autumn_grass"], [8, 2, -1, "dirt"],
+
+		[3, 3, -1, "autumn_grass"], [4, 3, -1, "autumn_grass"], [8, 3, -1, "autumn_grass"],
+
+		[3, 1, 2, "stairs", "-z"]
 	],
 	"props": [
-		[2, 1, 6, "tree_tall", 1, true],
-		[3, 1, 3, "crate", 78, true],
-		[5, 1, 4, "bush", 72, true]
+		[1, 3, -1, "tree_tall", 32, true],
+		[7, 3, -1, "pumpkin", 77, true],
+		[8, 4, -1, "tree_small", 26, true],
+		[0, 1, 5, "pumpkin", 55, true],
+		[0, 1, 4, "bush", 55, true],
+		[8, 1, 3, "leaf_pile", 89]
 	],
 	"mechanisms": [
+		{ "id": "lift1", "type": "elevator", "cells": [[2, 0, 1]], "travel": 1 }
 	],
 	"packages": [
-		{ "pos": [4, 2, 2], "color": "red" },
-		{ "pos": [1, 1, 4], "color": "blue" }
+		{ "pos": [4, 1, 5], "color": "yellow" },
+		{ "pos": [4, 1, 4], "color": "green" }
 	],
 	"pads": [
-		{ "pos": [0, 1, 3], "color": "red" },
-		{ "pos": [2, 1, 4], "color": "blue" }
+		{ "pos": [3, 1, 5], "color": "yellow" },
+		{ "pos": [8, 1, 5], "color": "green" }
 	],
-	"start": [2, 2, 2],
-	"exit": [0, 1, 1],
-	"stars": [17, 21, 27]
+	"start": [1, 1, 5],
+	"exit": [1, 1, 4],
+	"stars": [23, 29, 37]
 }

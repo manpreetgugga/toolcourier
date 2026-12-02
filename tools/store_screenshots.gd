@@ -46,7 +46,7 @@ const SHOTS: Array[Dictionary] = [
 		"level": "res://levels/world_2/level_40.json", "yaw": 0.0, "zoom": 2.2},
 	{"name": "6_worlds", "caption": "460 levels across\nseven worlds", "action": "worlds"},
 	{"name": "7_stars", "caption": "No timers, no lives:\njust stars to earn",
-		"level": "res://levels/world_4/level_20.json", "action": "finish"},
+		"level": "res://levels/world_4/level_11.json", "action": "finish"},
 ]
 
 var _out: String = OUT

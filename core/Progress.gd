@@ -9,7 +9,7 @@ extends RefCounted
 ## extension, e.g. "world_1/level_1". Everything is static; the file is read
 ## on first use.
 
-const VERSION: int = 3
+const VERSION: int = 4
 const DEFAULT_PATH: String = "user://progress.json"
 ## Saves before version 2 had world 1 as ten levels, which are now the
 ## openers of its ten chapters, at these numbers.
@@ -19,6 +19,15 @@ const WORLD_1_V1: Array[int] = [1, 4, 8, 12, 16, 21, 37, 53, 69, 85]
 ## with new levels, so what was saved for its old ones is dropped (""). Old
 ## world folder -> new.
 const WORLDS_V2: Dictionary = {"world_5": "", "world_6": "world_5", "world_7": "world_6"}
+## Saves before version 4 had Orchard (world 4) opening with nine of its
+## harder levels (2-10), which now sit later among levels of their size; the
+## rest moved up to fill the gap. Old level number -> new.
+const WORLD_4_V3: Dictionary = {
+	2: 19, 3: 37, 4: 33, 5: 34, 6: 31, 7: 50, 8: 27, 9: 28, 10: 29, 11: 2, 12: 3, 13: 4, 14: 5, 15: 6,
+	16: 7, 17: 8, 18: 9, 19: 10, 20: 11, 21: 12, 22: 13, 23: 14, 24: 15, 25: 16, 26: 17, 27: 18, 28: 20,
+	29: 21, 30: 22, 31: 23, 32: 24, 33: 25, 34: 26, 35: 30, 36: 32, 37: 35, 38: 36, 39: 38, 40: 39,
+	41: 40, 42: 41, 43: 42, 44: 43, 45: 44, 46: 45, 47: 46, 48: 47, 49: 48, 50: 49,
+}
 
 static var path: String = DEFAULT_PATH
 
@@ -162,6 +171,8 @@ static func load_file() -> void:
 		_move_ids(_v1_id)
 	if version < 3:
 		_move_ids(_v2_id)
+	if version < 4:
+		_move_ids(_v3_id)
 
 
 ## Renames every saved level id (and the game in progress) by [param rename],
@@ -195,6 +206,12 @@ static func _v2_id(id: String) -> String:
 		return id
 	var to: String = WORLDS_V2[folder]
 	return "" if to.is_empty() else to + id.trim_prefix(folder)
+
+
+## Where version 3's [param id] is now (see [constant WORLD_4_V3]).
+static func _v3_id(id: String) -> String:
+	var number: int = id.trim_prefix("world_4/level_").to_int() if id.begins_with("world_4/level_") else 0
+	return "world_4/level_%d" % WORLD_4_V3[number] if WORLD_4_V3.has(number) else id
 
 
 static func _load_once() -> void:

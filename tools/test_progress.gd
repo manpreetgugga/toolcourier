@@ -46,6 +46,7 @@ func _initialize() -> void:
 	_check_save_file()
 	_check_old_save()
 	_check_v2_save()
+	_check_v3_save()
 	_check_saved_game()
 	Progress.use_file(SAVE)
 	_viewport = SubViewport.new()
@@ -167,6 +168,33 @@ func _check_v2_save() -> void:
 	Progress.use_file(SAVE, false)
 	_check(Progress.total_stars() == 0 and not Progress._resume.has("level"),
 		"an old Frost Peaks game in progress is dropped with the rest")
+
+
+## A version 3 save, from before Orchard's harder openers (levels 2-10) moved
+## later in the world: every Orchard level keeps its stars under its new
+## number, other worlds are left alone, and the game in progress follows.
+func _check_v3_save() -> void:
+	Progress.use_file(SAVE)
+	var file := FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"version": 3, "levels": {
+		"world_4/level_1": {"stars": 3, "moves": 13}, "world_4/level_2": {"stars": 2, "moves": 27},
+		"world_4/level_11": {"stars": 3, "moves": 14}, "world_4/level_51": {"stars": 1, "moves": 60},
+		"world_3/level_2": {"stars": 3, "moves": 12},
+	}, "in_progress": {"level": "world_4/level_7"}}))
+	file.close()
+	Progress.use_file(SAVE, false)
+	_check(Progress.best("world_4/level_1") == {"stars": 3, "moves": 13}
+		and Progress.best("world_4/level_19") == {"stars": 2, "moves": 27}
+		and Progress.best("world_4/level_2") == {"stars": 3, "moves": 14}
+		and Progress.best("world_4/level_11").is_empty()
+		and Progress.best("world_4/level_51") == {"stars": 1, "moves": 60}
+		and Progress.best("world_3/level_2") == {"stars": 3, "moves": 12}
+		and Progress._resume.get("level") == "world_4/level_50" and Progress.total_stars() == 12,
+		"a version 3 save's Orchard levels move to their new numbers")
+	Progress.save()
+	Progress.use_file(SAVE, false)
+	_check(Progress.best("world_4/level_2") == {"stars": 3, "moves": 14} and Progress.best("world_4/level_19") == {"stars": 2, "moves": 27},
+		"a version 4 save is not moved again")
 
 
 func _check_saved_game() -> void:
