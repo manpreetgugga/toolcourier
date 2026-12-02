@@ -1,0 +1,78 @@
+// The Android side of Google Play Games (sign-in, achievements and the cloud
+// copy of the progress): a Godot plugin (the TinyCourierGames singleton)
+// built as an .aar into addons/tiny_courier_games/bin, where the export
+// plugin picks it up. Same Android Gradle plugin and Kotlin as
+// android-plugin/ (the ads), and, like it, Gradle 8.11 needs a JDK 17 to 23.
+//
+// The Play Games project id (playGamesAppId in gradle.properties) goes into
+// the .aar as the string resource the manifest's
+// com.google.android.gms.games.APP_ID points at. It isn't a secret, so the
+// .aar is checked in like the ads' and reminders'.
+//
+//   ./gradlew copyToAddon
+
+plugins {
+    id 'com.android.library' version '8.6.1'
+    id 'org.jetbrains.kotlin.android' version '2.3.21'
+}
+
+def generatedRes = layout.buildDirectory.dir('generated/games/res')
+def playGamesAppId = (findProperty('playGamesAppId') ?: '').toString().trim()
+
+android {
+    namespace 'com.manpreetgugga.tinycourier.games'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+        // The game's build brings its own Kotlin library (2.1 or newer, for
+        // the ads), so keep to that API.
+        apiVersion = '2.1'
+    }
+
+    sourceSets {
+        main.res.srcDir generatedRes
+    }
+}
+
+dependencies {
+    // The game's build supplies both: Godot, and the Play Games library that
+    // addons/tiny_courier_games/plugin.gd lists (keep the versions in step).
+    compileOnly 'org.godotengine:godot:4.7.1.stable'
+    compileOnly 'com.google.android.gms:play-services-games-v2:22.1.0'
+}
+
+// Writes the Play Games project id as a string resource, refusing one that
+// isn't a Play Games project id: Play Games would then fail at sign-in on
+// every phone, with no clue why.
+def gamesValues = tasks.register('gamesValues') {
+    def output = generatedRes.get().file('values/games.xml').asFile
+    inputs.property('playGamesAppId', playGamesAppId)
+    outputs.file(output)
+    doLast {
+        if (!(playGamesAppId ==~ /[0-9]{6,20}/)) {
+            throw new GradleException("playGamesAppId in android-games/gradle.properties is '${playGamesAppId}': it must be the Play Games project id, digits only (Play Console, Play Games Services, Configuration)")
+        }
+        output.parentFile.mkdirs()
+        output.text = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' +
+            "    <string name=\"play_games_app_id\" translatable=\"false\">${playGamesAppId}</string>\n" +
+            '</resources>\n'
+    }
+}
+preBuild.dependsOn gamesValues
+
+tasks.register('copyToAddon', Copy) {
+    dependsOn 'assembleRelease'
+    from layout.buildDirectory.file('outputs/aar/tiny-courier-games-release.aar')
+    into '../addons/tiny_courier_games/bin'
+    rename { 'tiny-courier-games.aar' }
+}

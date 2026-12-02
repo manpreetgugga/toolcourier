@@ -11,10 +11,20 @@ signal pressed
 
 ## Icon from [method Ui.draw_icon]; when empty the button shows [member text].
 var icon: StringName = &""
-var text: String = ""
+var text: String = "":
+	set(value):
+		if value != text:
+			text = value
+			queue_redraw()
 ## Small label under a round button.
 var caption: String = ""
-var color: Color = Ui.CREAM
+var color: Color = Ui.CREAM:
+	set(value):
+		if value != color:
+			color = value
+			if _box != null:
+				_box.bg_color = color if not disabled else color.lerp(Ui.CREAM, 0.4)
+				queue_redraw()
 var ink: Color = Ui.INK
 ## Corner radius; below 0 the ends are fully round.
 var radius: int = -1

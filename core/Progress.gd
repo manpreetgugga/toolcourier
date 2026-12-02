@@ -63,6 +63,66 @@ static func best(id: String) -> Dictionary:
 	return _levels.get(id, {})
 
 
+## Whether a finish with [param stars] in [param moves] beats [param previous]
+## (a level's best, or empty if never finished): more stars, or as many in
+## fewer moves. The one rule for a level's best, here and in the cloud copy's
+## merge.
+static func is_better(stars: int, moves: int, previous: Dictionary) -> bool:
+	return previous.is_empty() or stars > int(previous["stars"]) \
+		or (stars == int(previous["stars"]) and moves < int(previous["moves"]))
+
+
+## A copy of every level's best: id -> {"stars": int, "moves": int}. What
+## the cloud copy carries (see PlayGames); the game in progress stays on the
+## phone.
+static func all_bests() -> Dictionary:
+	_load_once()
+	return _levels.duplicate(true)
+
+
+## Takes each level's better finish from [param other] (id -> {"stars",
+## "moves"}, ids as they are now: see [method migrated]), keeping every best
+## already here that it doesn't beat, and saves if anything changed. Never
+## lowers a level or drops one, and leaves the game in progress alone.
+## Returns how many levels it improved.
+static func merge(other: Dictionary) -> int:
+	_load_once()
+	var cleaned: Dictionary = clean_levels(other)
+	var improved: int = 0
+	for id: String in cleaned:
+		var entry: Dictionary = cleaned[id]
+		if is_better(entry["stars"], entry["moves"], _levels.get(id, {})):
+			_levels[id] = entry
+			improved += 1
+	if improved > 0:
+		save()
+	return improved
+
+
+## The level entries in [param raw] (as read from a file or the cloud) that
+## make sense: stars clamped to 0-3, moves whole numbers, ids as text.
+static func clean_levels(raw: Variant) -> Dictionary:
+	var levels: Dictionary = {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return levels
+	for id: Variant in raw:
+		var entry: Variant = raw[id]
+		if typeof(entry) == TYPE_DICTIONARY and typeof(entry.get("stars")) in [TYPE_INT, TYPE_FLOAT] \
+				and typeof(entry.get("moves")) in [TYPE_INT, TYPE_FLOAT]:
+			levels[str(id)] = {"stars": clampi(int(entry["stars"]), 0, 3), "moves": int(entry["moves"])}
+	return levels
+
+
+## [param levels] as a save of [param version] had them, moved to where those
+## levels are now (dropping the ones that are gone). Touches nothing saved:
+## the cloud copy goes through it too.
+static func migrated(levels: Dictionary, version: int) -> Dictionary:
+	var moved: Dictionary = levels.duplicate(true)
+	for rename: Callable in _renames(version):
+		moved = _renamed(moved, rename)
+	return moved
+
+
 static func total_stars() -> int:
 	_load_once()
 	var total: int = 0
@@ -75,9 +135,7 @@ static func total_stars() -> int:
 ## (more stars, or as many in fewer moves).
 static func record(id: String, moves: int, stars: int) -> bool:
 	_load_once()
-	var previous: Dictionary = best(id)
-	var better: bool = previous.is_empty() or stars > previous["stars"] \
-			or (stars == previous["stars"] and moves < previous["moves"])
+	var better: bool = is_better(stars, moves, best(id))
 	if better:
 		_levels[id] = {"stars": stars, "moves": moves}
 	if _resume.get("level") == id:
@@ -131,6 +189,8 @@ static func in_progress(id: String, fingerprint: String, state: LevelState) -> D
 
 
 static func save() -> void:
+	# Never write before reading: that would put a part over the whole file.
+	_load_once()
 	var text: String = JSON.stringify({"version": VERSION, "levels": _levels, "in_progress": _resume}, "\t")
 	var temporary: String = path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
@@ -159,37 +219,46 @@ static func load_file() -> void:
 			% [path, json.get_error_message() if parsed == null else "not a save file"])
 		DirAccess.rename_absolute(path, path + ".bad")
 		return
-	for id: Variant in parsed["levels"]:
-		var entry: Variant = parsed["levels"][id]
-		if typeof(entry) == TYPE_DICTIONARY and typeof(entry.get("stars")) in [TYPE_INT, TYPE_FLOAT] \
-				and typeof(entry.get("moves")) in [TYPE_INT, TYPE_FLOAT]:
-			_levels[str(id)] = {"stars": clampi(int(entry["stars"]), 0, 3), "moves": int(entry["moves"])}
+	var version: int = int(parsed["version"]) if typeof(parsed.get("version")) in [TYPE_INT, TYPE_FLOAT] else 1
+	_levels = migrated(clean_levels(parsed["levels"]), version)
 	if typeof(parsed.get("in_progress")) == TYPE_DICTIONARY:
 		_resume = parsed["in_progress"]
-	var version: int = int(parsed["version"]) if typeof(parsed.get("version")) in [TYPE_INT, TYPE_FLOAT] else 1
-	if version < 2:
-		_move_ids(_v1_id)
-	if version < 3:
-		_move_ids(_v2_id)
-	if version < 4:
-		_move_ids(_v3_id)
-
-
-## Renames every saved level id (and the game in progress) by [param rename],
-## dropping those it renames to "".
-static func _move_ids(rename: Callable) -> void:
-	var moved: Dictionary = {}
-	for id: String in _levels:
-		var to: String = rename.call(id)
-		if not to.is_empty():
-			moved[to] = _levels[id]
-	_levels = moved
 	if _resume.has("level"):
-		var to: String = rename.call(str(_resume["level"]))
+		var to: String = str(_resume["level"])
+		for rename: Callable in _renames(version):
+			if not to.is_empty():
+				to = rename.call(to)
 		if to.is_empty():
 			_resume.clear()
 		else:
 			_resume["level"] = to
+
+
+## The renames that move a save of [param version]'s level ids to where they
+## are now, oldest first.
+static func _renames(version: int) -> Array[Callable]:
+	var renames: Array[Callable] = []
+	if version < 2:
+		renames.append(_v1_id)
+	if version < 3:
+		renames.append(_v2_id)
+	if version < 4:
+		renames.append(_v3_id)
+	return renames
+
+
+## [param levels] with every id renamed by [param rename], dropping those it
+## renames to "". Two old ids landing on one keep the better finish.
+static func _renamed(levels: Dictionary, rename: Callable) -> Dictionary:
+	var moved: Dictionary = {}
+	for id: String in levels:
+		var to: String = rename.call(id)
+		if to.is_empty():
+			continue
+		var entry: Dictionary = levels[id]
+		if is_better(entry["stars"], entry["moves"], moved.get(to, {})):
+			moved[to] = entry
+	return moved
 
 
 ## Where version 1's [param id] is now (see [constant WORLD_1_V1]).

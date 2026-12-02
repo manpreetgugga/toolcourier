@@ -126,7 +126,7 @@ static func pixel_scale(viewport: Viewport) -> float:
 
 
 ## Draws icon [param icon_name] ("undo", "restart", "hint", "pause", "play",
-## "home", "levels", "settings", "back", "close" or "lock") on [param
+## "home", "levels", "settings", "back", "close", "lock" or "trophy") on [param
 ## canvas], centred on [param center], about [param size] across.
 static func draw_icon(canvas: CanvasItem, icon_name: StringName, center: Vector2, size: float, color: Color) -> void:
 	var width: float = size * 0.12
@@ -209,6 +209,19 @@ static func draw_icon(canvas: CanvasItem, icon_name: StringName, center: Vector2
 				var y: float = bulb.y + size * (0.36 + 0.1 * i)
 				canvas.draw_line(Vector2(center.x - size * 0.1, y), Vector2(center.x + size * 0.1, y), color, size * 0.06, true)
 			canvas.draw_circle(bulb + Vector2(-size * 0.08, -size * 0.07), size * 0.06, Color(1.0, 1.0, 1.0, 0.55))
+		&"trophy":
+			# A cup with two handles on a stem and a base.
+			var cup := PackedVector2Array([center + Vector2(-0.22, -0.28) * size, center + Vector2(0.22, -0.28) * size])
+			for step in 13:
+				cup.append(center + (Vector2(0.0, -0.1) + Vector2.from_angle(PI * step / 12.0) * 0.22) * size)
+			canvas.draw_colored_polygon(cup, color)
+			for side: float in [-1.0, 1.0]:
+				var start: float = -PI * 0.5 if side > 0.0 else PI * 0.5
+				canvas.draw_arc(center + Vector2(side * 0.22, -0.17) * size, size * 0.09, start, start + PI, 12, color,
+					size * 0.06, true)
+			_bar(canvas, center + Vector2(0.0, 0.1) * size, center + Vector2(0.0, 0.22) * size, size * 0.08, color)
+			_rounded_rect(canvas, Rect2(center + Vector2(-0.16, 0.2) * size, Vector2(0.32, 0.09) * size), size * 0.035,
+				color)
 
 
 ## Draws a five-pointed star.

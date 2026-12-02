@@ -9,7 +9,7 @@ export/
 *.jks
 .DS_Store
 
-# The ads and reminders plugins' Gradle builds (their .aar files are checked
+# The ads, reminders and Play Games plugins' Gradle builds (their .aar files are checked
 # in, in addons/)
 /android-plugin/build/
 /android-plugin/.gradle/
@@ -19,6 +19,10 @@ export/
 /android-reminders/.gradle/
 /android-reminders/.kotlin/
 /android-reminders/local.properties
+/android-games/build/
+/android-games/.gradle/
+/android-games/.kotlin/
+/android-games/local.properties
 
 # The Firebase plugin's build. Its .aar carries the game's Firebase settings,
 # from google-services.json, so neither is checked in (see README, Statistics).

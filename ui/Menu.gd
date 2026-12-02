@@ -15,6 +15,10 @@ extends Node
 ## law asks for it, the main menu first asks once whether the game may send
 ## statistics and crash reports (see StatisticsCard and Analytics).
 ##
+## With Google Play Games (see PlayGames), the world select has a trophy
+## for its achievements across from Back, and when it brings progress back
+## from the cloud the menu catches up and says so.
+##
 ## Keys for the desktop: Escape goes back (Android's back button too).
 
 ## Degrees per second the backdrop and the world previews turn.
@@ -33,6 +37,8 @@ const PREVIEW: float = 288.0
 const PREVIEW_WIDE: float = 392.0
 ## How much of its picture a world's diorama fills.
 const PREVIEW_FILL: float = 0.92
+## Seconds a note shows (see [method _show_toast]), as in a level.
+const TOAST_SECONDS: float = 3.5
 
 ## The diorama behind the main screen.
 var backdrop: Level
@@ -53,6 +59,10 @@ var _levels_stars: Label
 var _map: LevelMap
 var _peek: LevelPeek
 var _leaving: bool = false
+## A short note under the stars (see [method _show_toast]).
+var _toast: Control
+var _toast_label: Label
+var _toast_tween: Tween
 
 
 func _ready() -> void:
@@ -61,17 +71,7 @@ func _ready() -> void:
 	var next: String = LevelCatalog.next_to_play()
 	_world = Game.menu_world if Game.menu_world > 0 else LevelCatalog.world_of(next)
 
-	backdrop = (load(Game.LEVEL) as PackedScene).instantiate()
-	backdrop.name = "Backdrop"
-	backdrop.level_path = next
-	backdrop.show_hud = false
-	backdrop.interactive = false
-	# It turns by itself, and a drag turns it by hand for a while.
-	backdrop.orbit_only = true
-	backdrop.intro = true
-	backdrop.idle_orbit_speed = BACKDROP_ORBIT
-	# Smaller, to leave room for the title and the buttons.
-	backdrop.view_fill = 0.6
+	backdrop = _make_backdrop(next)
 	if not Game.splash_done:
 		backdrop.intro_delay = SPLASH_SECONDS + SPLASH_FADE * 0.4
 	add_child(backdrop)
@@ -105,8 +105,12 @@ func _ready() -> void:
 	root.add_child(_settings)
 	_statistics = StatisticsCard.new()
 	root.add_child(_statistics)
+	_build_toast(safe)
 	Analytics.start()
 	Reminders.start()
+	PlayGames.start()
+	PlayGames.events.restored.connect(_on_progress_restored)
+	PlayGames.events.show_failed.connect(_on_achievements_failed)
 
 	show_screen(Game.menu_screen if _screens.has(Game.menu_screen) else &"main", false)
 	if not Game.splash_done:
@@ -119,6 +123,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not Game.is_swapping():
 		go_back()
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		PlayGames.app_paused()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -244,6 +250,101 @@ func _ask_statistics() -> void:
 		_statistics.open()
 
 
+## The diorama of [param path] that turns behind the main screen.
+func _make_backdrop(path: String) -> Level:
+	var level: Level = (load(Game.LEVEL) as PackedScene).instantiate()
+	level.name = "Backdrop"
+	level.level_path = path
+	level.show_hud = false
+	level.interactive = false
+	# It turns by itself, and a drag turns it by hand for a while.
+	level.orbit_only = true
+	level.intro = true
+	level.idle_orbit_speed = BACKDROP_ORBIT
+	# Smaller, to leave room for the title and the buttons.
+	level.view_fill = 0.6
+	return level
+
+
+## Play Games brought back levels finished on another phone (or before a
+## reinstall): the stars, the worlds and the next level to play catch up, and
+## a note says why when there are more stars.
+func _on_progress_restored(stars: int) -> void:
+	_total.text = "%d / %d" % [Progress.total_stars(), LevelCatalog.all().size() * 3]
+	match _screen:
+		&"worlds":
+			_refresh_worlds()
+		&"levels":
+			_fill_levels()
+	var next: String = LevelCatalog.next_to_play()
+	if next != backdrop.level_path and not _leaving:
+		_play_caption.text = _level_caption(next)
+		_swap_backdrop(next)
+	if stars > 0:
+		_show_toast("Progress restored from Play Games")
+
+
+## Puts the diorama of [param path] behind the main screen in place of the
+## one there, building itself up.
+func _swap_backdrop(path: String) -> void:
+	var old: Level = backdrop
+	backdrop = _make_backdrop(path)
+	old.add_sibling(backdrop)
+	remove_child(old)
+	old.queue_free()
+	backdrop.name = "Backdrop"
+	var on_main: bool = _screen == &"main"
+	backdrop.visible = on_main
+	backdrop.process_mode = Node.PROCESS_MODE_INHERIT if on_main else Node.PROCESS_MODE_DISABLED
+	if _screen != &"levels":
+		_sky.set_world(LevelCatalog.world_of(path))
+		AudioManager.play_music(LevelCatalog.world_of(path))
+
+
+func _on_achievements_failed() -> void:
+	_show_toast("Achievements couldn't open. Try again later.")
+
+
+## Shows [param text] under the stars for a few seconds.
+func _show_toast(text: String) -> void:
+	_toast_label.text = text
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast.visible = true
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(_toast, "modulate:a", 1.0, 0.18)
+	_toast_tween.tween_interval(TOAST_SECONDS)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
+	_toast_tween.tween_callback(_toast.hide)
+
+
+## A dark note like the one in a level (see Hud), under the stars.
+func _build_toast(parent: Control) -> void:
+	_toast = CenterContainer.new()
+	_toast.name = "Toast"
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_toast.offset_top = 286.0
+	_toast.offset_bottom = 356.0
+	_toast.visible = false
+	_toast.modulate.a = 0.0
+	parent.add_child(_toast)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box: StyleBoxFlat = Ui.card(Ui.INK, 32)
+	box.content_margin_left = 30.0
+	box.content_margin_right = 30.0
+	box.content_margin_top = 14.0
+	box.content_margin_bottom = 16.0
+	panel.add_theme_stylebox_override(&"panel", box)
+	_toast.add_child(panel)
+	_toast_label = Label.new()
+	_toast_label.name = "Text"
+	_toast_label.label_settings = Ui.label_settings(24, Ui.CREAM)
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(_toast_label)
+
+
 func _play_splash(layer: CanvasLayer) -> void:
 	_splash = ColorRect.new()
 	_splash.name = "Splash"
@@ -344,6 +445,19 @@ func _build_main(parent: Control, next: String) -> Control:
 func _build_worlds(parent: Control) -> Control:
 	var screen_root := _screen_root(parent, "Worlds")
 	_header(screen_root, "Worlds", show_screen.bind(&"main"))
+	# Play Games' achievements, at the top right across from Back, in builds
+	# that have it (signed out, it signs in first).
+	if PlayGames.is_supported():
+		var trophy := TouchButton.new(Vector2(96.0, 96.0))
+		trophy.name = "Achievements"
+		trophy.icon = &"trophy"
+		trophy.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		trophy.offset_left = -(MARGIN - 8.0) - 96.0
+		trophy.offset_right = -(MARGIN - 8.0)
+		trophy.offset_top = 22.0
+		trophy.offset_bottom = 118.0
+		trophy.pressed.connect(PlayGames.show_achievements)
+		screen_root.add_child(trophy)
 	var scroller := _Scroller.new()
 	scroller.name = "Cards"
 	scroller.set_anchors_preset(Control.PRESET_FULL_RECT)

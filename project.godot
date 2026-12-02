@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Tiny Courier"
 config/description="A calm 3D diorama puzzle game about a little walking mailbox delivering parcels."
-config/version="1.2.4"
+config/version="1.3.0"
 run/main_scene="res://ui/Menu.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -41,7 +41,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/tiny_courier_ads/plugin.cfg", "res://addons/tiny_courier_firebase/plugin.cfg", "res://addons/tiny_courier_reminders/plugin.cfg")
+enabled=PackedStringArray("res://addons/tiny_courier_ads/plugin.cfg", "res://addons/tiny_courier_firebase/plugin.cfg", "res://addons/tiny_courier_games/plugin.cfg", "res://addons/tiny_courier_reminders/plugin.cfg")
 
 [input_devices]
 

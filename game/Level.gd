@@ -206,6 +206,7 @@ func _ready() -> void:
 		Ads.start_for(level_path)
 		Analytics.start()
 		Reminders.start()
+		PlayGames.start()
 		Analytics.screen("level")
 		_begin_go(not saved.is_empty(), false)
 	if intro:
@@ -218,6 +219,8 @@ func _notification(what: int) -> void:
 	# An ad on screen pauses the app too; the game carries on after it.
 	if what == NOTIFICATION_APPLICATION_PAUSED and hud and not Ads.is_showing():
 		hud.pause.call_deferred()
+	if what == NOTIFICATION_APPLICATION_PAUSED and interactive:
+		PlayGames.app_paused()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and interactive and not Game.is_swapping():
 		go_back()
 
@@ -613,6 +616,7 @@ func _play(events: Array[Dictionary]) -> void:
 				_end_go(true, stars)
 				Ads.level_finished(level_path, stars > 0 and not _restarted)
 				Reminders.level_finished()
+				PlayGames.level_finished()
 				level_completed.emit(state.moves, stars)
 			LevelState.Event.MECHANISM:
 				var mechanism: Mechanism = state.mechanisms[event["id"]]

@@ -3,8 +3,10 @@ extends Control
 ## The settings, as a card over a shaded screen: music and sound volumes,
 ## haptics, the tilt-shift blur and the graphics quality, then the daily
 ## reminders and the statistics on phones that have them (see Reminders and
-## Analytics) and Google's ad privacy options where the law gives the
-## player a say (see Ads), Rate (the game's Google Play page, see Rating)
+## Analytics), Google Play Games (sign in, or its achievements once signed
+## in; see PlayGames) in builds that have it, and Google's ad privacy
+## options where the law gives the player a say (see Ads), Rate (the game's
+## Google Play page, see Rating)
 ## beside Done, with a link to the privacy policy and the studio
 ## credit (the Kpstn Studios mark, "Made by Kpstn Studios" and the version)
 ## at the foot. Each change goes to Settings at once (a
@@ -13,19 +15,24 @@ extends Control
 
 signal closed
 
-## Without the reminders, statistics and ad privacy rows, each of which adds
-## a row's height.
-const SIZE := Vector2(600.0, 920.0)
+## Without the reminders, statistics, Play Games and ad privacy rows, each of
+## which adds a row's height.
+const SIZE := Vector2(600.0, 860.0)
 ## The Kpstn Studios mark, on its night tile, imported at 0.6 scale with
 ## mipmaps so it stays crisp drawn small.
 const STUDIO_MARK: Texture2D = preload("res://ui/brand/kpstn-studios-mark.svg")
 ## The mark's side in the credit line; the brand's smallest is 20.
 const MARK_SIZE: float = 24.0
 const ROW_TOP: float = 150.0
-const ROW_HEIGHT: float = 108.0
-## Where the reminders, statistics and ad privacy rows go, one under the
-## other.
+const ROW_HEIGHT: float = 96.0
+## Where the reminders, statistics, Play Games and ad privacy rows go, one
+## under the other.
 const EXTRA_ROW: int = 5
+## The Play Games row's button, and the largest and smallest size of the
+## line under its name.
+const GAMES_BUTTON := Vector2(210.0, 68.0)
+const GAMES_NOTE_SIZE: int = 20
+const GAMES_NOTE_SMALLEST: int = 16
 ## Seconds the privacy policy link is held to open every level.
 const EXPLORE_HOLD: float = 3.0
 ## Width of Rate and Done, side by side at the foot.
@@ -34,6 +41,9 @@ const FOOT_BUTTON: float = 236.0
 var _card: Control
 var _reminder_row: Array[Control] = []
 var _statistics_row: Array[Control] = []
+var _games_row: Array[Control] = []
+var _games_note: Label
+var _games_button: TouchButton
 var _ad_row: Array[Control] = []
 var _done: TouchButton
 var _rate: TouchButton
@@ -84,6 +94,7 @@ func _ready() -> void:
 	_card.add_child(_quality)
 	_reminder_row.assign(_add_toggle(EXTRA_ROW, "Reminders", &"reminders"))
 	_statistics_row.assign(_add_toggle(EXTRA_ROW, "Statistics", &"statistics"))
+	_games_row.assign([_add_games_row()])
 	var ad_label: Label = _row_label(EXTRA_ROW, "Ad privacy")
 	_card.add_child(ad_label)
 	var ad_options := TouchButton.new(Vector2(200.0, 68.0))
@@ -145,6 +156,7 @@ func _ready() -> void:
 	Ads.events.changed.connect(_layout)
 	Reminders.events.changed.connect(_show_reminders)
 	Analytics.events.changed.connect(_show_statistics)
+	PlayGames.events.changed.connect(_on_games_changed)
 
 
 func _notification(what: int) -> void:
@@ -161,6 +173,7 @@ func open() -> void:
 	for key: StringName in _toggles:
 		(_toggles[key] as _Toggle).set_on(_shows_on(key), false)
 	_quality.set_index(Settings.quality)
+	_show_games()
 	_layout()
 	Analytics.screen("settings")
 	visible = true
@@ -235,13 +248,68 @@ func _show_statistics() -> void:
 		(_toggles[&"statistics"] as _Toggle).set_on(_shows_on(&"statistics"))
 
 
-## Shows the reminders and statistics rows only on phones that have them
-## and the ad privacy row only where it is needed, one under the other, and
-## sizes the card to fit.
+## The Play Games row: its name with a line under it, and a button at the
+## right (see [method _show_games]). Returns the row.
+func _add_games_row() -> Control:
+	var row := Control.new()
+	row.name = "PlayGames"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.size = Vector2(SIZE.x, ROW_HEIGHT)
+	_card.add_child(row)
+	var button_x: float = SIZE.x - 48.0 - GAMES_BUTTON.x
+	row.add_child(_label("Play Games", 32, HORIZONTAL_ALIGNMENT_LEFT, Rect2(48.0, 0.0, button_x - 60.0, 42.0)))
+	_games_note = _label("", GAMES_NOTE_SIZE, HORIZONTAL_ALIGNMENT_LEFT, Rect2(48.0, 40.0, button_x - 60.0, 30.0))
+	_games_note.name = "Note"
+	_games_note.label_settings.font_color = Ui.MUTED
+	row.add_child(_games_note)
+	_games_button = TouchButton.new(GAMES_BUTTON)
+	_games_button.name = "Button"
+	_games_button.font_size = 28
+	_games_button.position = Vector2(button_x, 2.0)
+	_games_button.pressed.connect(func() -> void:
+		if PlayGames.is_signed_in():
+			PlayGames.show_achievements()
+		else:
+			PlayGames.sign_in())
+	row.add_child(_games_button)
+	_show_games()
+	return row
+
+
+## Signed out, the button signs in; signed in, it opens Google's
+## achievements screen. The line under the name says which, or that the
+## explore switch has Play Games paused.
+func _show_games() -> void:
+	if _games_button == null:
+		return
+	var signed_in: bool = PlayGames.is_signed_in()
+	_games_button.text = "Achievements" if signed_in else "Sign in"
+	_games_button.color = Ui.CREAM.darkened(0.06) if signed_in else Ui.ACCENT
+	if PlayGames.is_paused():
+		_games_note.text = "Paused while all levels are open"
+	else:
+		_games_note.text = "Signed in · progress saved" if signed_in else "Achievements and cloud save"
+	# Down a size or more, if need be, to fit beside the button.
+	var font: Font = Ui.bold_font()
+	var note_size: int = GAMES_NOTE_SIZE
+	while note_size > GAMES_NOTE_SMALLEST \
+			and font.get_string_size(_games_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, note_size).x > _games_note.size.x:
+		note_size -= 1
+	_games_note.label_settings.font_size = note_size
+
+
+func _on_games_changed() -> void:
+	_show_games()
+	_layout()
+
+
+## Shows the reminders and statistics rows only on phones that have them,
+## the Play Games row only in builds that have it and the ad privacy row
+## only where it is needed, one under the other, and sizes the card to fit.
 func _layout() -> void:
 	var extra: int = 0
 	for row: Array in [[_reminder_row, Reminders.is_supported()], [_statistics_row, Analytics.is_supported()],
-			[_ad_row, Ads.privacy_options_required()]]:
+			[_games_row, PlayGames.is_supported()], [_ad_row, Ads.privacy_options_required()]]:
 		for control: Control in row[0]:
 			control.visible = row[1]
 			control.position.y = _row_y(EXTRA_ROW + extra) + _row_offset(control)
