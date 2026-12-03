@@ -32,3 +32,7 @@ export/
 /android-firebase/local.properties
 google-services.json
 /addons/tiny_courier_firebase/bin/
+
+# Reel and store-video captures (Movie Maker frames, gigabytes) and Python caches
+/marketing/reels/capture/
+__pycache__/

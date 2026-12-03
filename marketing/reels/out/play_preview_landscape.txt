@@ -1,0 +1,56 @@
+Google Play preview video: play_preview_landscape_lo.mp4 (960x540, 30 fps, H.264 + AAC, 23.6 s, 3.0 MB)
+Thumbnail for YouTube: play_preview_landscape_lo-thumbnail.jpg (1280x720, under 2 MB)
+(A 1920x1080 version was not made: the user chose the 960x540 cut. Running
+"python make_play_video.py" after full-size captures would make one.)
+
+--- What the Play field takes (Play Console help, "Add preview assets") ---
+- One video per store listing, as one YouTube URL in the "Video" field.
+- A single video's URL: not a playlist, not a channel, not a Short, no timecode
+  or other extra parameters. Use the plain form:
+  https://www.youtube.com/watch?v=VIDEO_ID
+  (YouTube Studio's share link is youtu.be/VIDEO_ID: take the ID from it.)
+- Privacy: Public or Unlisted. Not Private.
+- Embedding must be allowed.
+- Ads must be off on the video (monetization off). A copyright claim with
+  monetization also puts ads on it, so don't add music in YouTube's editor:
+  the music in this file is the game's own (made by tools/make_audio.gd).
+- Not age-restricted.
+- Landscape and portrait are both accepted.
+- Only the first 30 s autoplays, muted. This video is ~24 s, end card included.
+- Where it doesn't autoplay, Play shows a play button on the feature graphic
+  (docs/store/feature_graphic_1024x500.png), so that image is the cover.
+
+--- YouTube upload ---
+Title (limit 100 characters; this is 38):
+Tiny Courier · a calm clay puzzle game
+
+Description (limit 5,000 characters):
+Tiny Courier is a relaxing 3D puzzle game about a little walking mailbox with parcels to deliver. Tap to walk, carry every parcel to its pad, and find the way across tiny floating clay islands.
+
+460 levels across seven worlds: sliding bridges, lifts, turntables, boards that break, springs and thin ice. No timers, no lives: undo any move, earn up to three stars, and play offline.
+
+Tiny Courier on Google Play:
+https://play.google.com/store/apps/details?id=com.manpreetgugga.tinycourier
+
+#puzzlegame #indiegame #cozygame
+
+Settings in YouTube Studio (Upload video -> Details):
+- Thumbnail: play_preview_landscape_lo-thumbnail.jpg (custom thumbnails need a
+  phone-verified channel; without one, pick one of YouTube's frames).
+- Audience: Play's rules don't mention "Made for kids"; either works for Play.
+- Show more -> "Allow embedding": ticked (it is by default).
+- Show more -> Age restriction: "No, don't restrict my video to viewers over 18".
+- Visibility: Public (also shows on the channel) or Unlisted (only via the link).
+- Monetization: off, if the channel has it at all.
+
+--- Play Console ---
+Grow users -> Store presence -> Main store listing -> Graphics -> Video:
+paste https://www.youtube.com/watch?v=VIDEO_ID, Save. The listing change goes
+to Google's review like other store listing edits.
+
+--- Notes (not for YouTube) ---
+Made with record_play_video.gd (capture/play_wide at 1920x1080 and
+capture/play_hud at 1080x1920, each with a temporary borderless override.cfg)
+and make_play_video.py. Copy follows Google's guidance: no "Download / Install /
+Play now", no "Best / #1 / Top / New / Free", no fingers; the claims match
+docs/store/listing.md.
