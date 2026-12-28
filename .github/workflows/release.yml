@@ -1,0 +1,164 @@
+name: Release bundle
+
+# "build release": builds the signed Google Play bundle on GitHub, from any machine.
+# Started by hand only, so no build minutes are used on a push:
+#   gh workflow run release.yml
+#   gh run watch
+#   gh run download --dir export
+# The key and its password are repository secrets (stored once with
+# tools/store_github_secrets.ps1 in the lowgear repo); nothing secret is in git.
+# "-f trial=true" tests the build with a throwaway key: Google Play refuses that bundle.
+on:
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: Test only, signed with a throwaway key (cannot go to Google Play)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.7.1-stable
+  PRESET: "Android (Play)"
+  BUNDLE: TinyCourier.aab
+  PACKAGE: com.manpreetgugga.tinycourier
+  KEY_ALIAS: tinycourier
+  # The upload certificate's fingerprint (public: it is in every bundle).
+  KEY_SHA256: "BD:EC:0B:BD:CE:D2:D9:09:C4:12:30:1C:F4:45:C5:A5:BE:29:A5:BA:8C:8B:F7:56:DD:24:44:93:C0:B8:44:72"
+  # Written from a secret before the build; empty when the repo needs none.
+  FIREBASE_FILE: "android-firebase/google-services.json"
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Signing key and Firebase file
+        env:
+          TRIAL: ${{ inputs.trial }}
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
+          FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/upload.keystore"
+          if [ "$TRIAL" = true ]; then
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias "$KEY_ALIAS" -storepass trial-build \
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Trial build not for Google Play"
+            if [ -n "$FIREBASE_FILE" ]; then
+              printf '{"project_info":{"project_number":"1","project_id":"trial","storage_bucket":"trial"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"%s"}},"api_key":[{"current_key":"trial"}],"services":{}}],"configuration_version":"1"}' \
+                "$PACKAGE" > "$FIREBASE_FILE"
+            fi
+            exit 0
+          fi
+          [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ] || { echo "::error::The signing key is not stored on GitHub yet. Run tools/store_github_secrets.ps1 (lowgear repo) once, on the PC that has the keys."; exit 1; }
+          echo "$KEYSTORE" | base64 -d > "$key"
+          keytool -list -keystore "$key" -alias "$KEY_ALIAS" -storepass:env PASSWORD > /dev/null
+          if [ -n "$FIREBASE_FILE" ]; then
+            [ -n "$FIREBASE" ] || { echo "::error::The secret GOOGLE_SERVICES_JSON is missing."; exit 1; }
+            echo "$FIREBASE" | base64 -d > "$FIREBASE_FILE"
+          fi
+
+      - name: Godot from the cache
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-android-1
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          templates="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$templates" "$HOME/godot" "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+          from="https://github.com/godotengine/godot/releases/download/$GODOT"
+          curl -fsSLO --retry 3 "$from/SHA512-SUMS.txt"
+          for f in "Godot_v${GODOT}_linux.x86_64.zip" "Godot_v${GODOT}_export_templates.tpz"; do
+            curl -fsSLO --retry 3 "$from/$f"
+            grep "  $f\$" SHA512-SUMS.txt | sha512sum -c -
+          done
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip" -d "$HOME/godot"
+          mv "$HOME/godot/Godot_v${GODOT}_linux.x86_64" "$HOME/godot/godot"
+          unzip -qj "Godot_v${GODOT}_export_templates.tpz" 'templates/version.txt' 'templates/android_*' -d "$templates"
+          rm -f ./*.tpz ./*.zip
+
+      - name: Build the Firebase plugin
+        run: |
+          # Its .aar carries the Firebase settings, so it is not in git.
+          cd android-firebase
+          chmod +x gradlew
+          ./gradlew --no-daemon copyToAddon
+          ls ../addons/tiny_courier_firebase/bin/*.aar
+
+      - name: Prepare the Android build
+        run: |
+          # The script looks for the export templates where Windows keeps them.
+          mkdir -p "$RUNNER_TEMP/appdata" ~/.config/godot
+          ln -sfn "$HOME/.local/share/godot" "$RUNNER_TEMP/appdata/Godot"
+          APPDATA="$RUNNER_TEMP/appdata" pwsh -NoProfile -File tools/prepare_android_build.ps1
+          chmod +x android/build/gradlew
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' \
+            "$JAVA_HOME" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+
+      - name: Import the project
+        timeout-minutes: 15
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Build the bundle
+        timeout-minutes: 25
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ env.KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ inputs.trial && 'trial-build' || secrets.RELEASE_PASSWORD }}
+        run: |
+          mkdir -p export
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/upload.keystore"
+          ~/godot/godot --headless --path . --rendering-method mobile --export-release "$PRESET" "export/$BUNDLE"
+
+      - name: Check the bundle
+        id: check
+        env:
+          TRIAL: ${{ inputs.trial }}
+        run: |
+          [ -f "export/$BUNDLE" ] || { echo "::error::No bundle was built, see the step above."; exit 1; }
+          signer=$(keytool -printcert -jarfile "export/$BUNDLE" | sed -n 's/.*SHA256: //p' | head -1 | tr -d ' \r')
+          [ -n "$signer" ] || { echo "::error::The bundle is not signed."; exit 1; }
+          section=$(awk -v p="name=\"$PRESET\"" '{sub(/\r$/,"")} /^\[preset\.[0-9]+\]/{s=$0} $0==p{print s}' export_presets.cfg | tr -d '[]')
+          field() { awk -v s="[$section.options]" -v k="$1=" '{sub(/\r$/,"")} /^\[/{on=($0==s)} on && index($0,k)==1{print substr($0,length(k)+1)}' export_presets.cfg | tr -d '"'; }
+          version=$(field version/name); code=$(field version/code)
+          if [ "$TRIAL" = true ]; then
+            echo "name=TRIAL-not-for-Play-${BUNDLE%.aab}-$version" >> "$GITHUB_OUTPUT"
+            echo "### Trial only: ${BUNDLE%.aab} $version (code $code), $(stat -c %s "export/$BUNDLE") bytes, throwaway key" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A bundle signed with any other key must never reach Google Play.
+          [ "$signer" = "$KEY_SHA256" ] || { echo "::error::Signed by another key: $signer"; exit 1; }
+          echo "name=${BUNDLE%.aab}-$version-code$code" >> "$GITHUB_OUTPUT"
+          echo "### ${BUNDLE%.aab} $version (code $code): $(stat -c %s "export/$BUNDLE") bytes, signed with the upload key" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.check.outputs.name }}
+          path: export/${{ env.BUNDLE }}
+          retention-days: ${{ inputs.trial && 1 || 14 }}
+          compression-level: 0
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
