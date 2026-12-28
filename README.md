@@ -230,7 +230,9 @@ There are two Android presets, the same apart from what they make:
 
 Godot finds the key through the environment rather than the preset, so
 nothing secret is committed. The password is read without echoing it, so it
-stays out of the shell's history. Run from a terminal, Gradle's background
+stays out of the shell's history. `tools/build_release.ps1` does all of this in one go, with
+the password from `keystore.properties` (`password=...`, in the project folder, ignored by git)
+or from a pop-up; the commands below are the same steps by hand. Run from a terminal, Gradle's background
 daemon can keep Godot from exiting once the export is done, so the commands
 turn it off. Before each export, `tools/prepare_android_build.ps1` patches
 the Gradle build template's activity for safe mode (see [Safe mode](#safe-mode)).
